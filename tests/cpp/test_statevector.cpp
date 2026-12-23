@@ -350,7 +350,9 @@ TEST(Sample, NanProbabilityThrows) {
 
 TEST(Sample, InfiniteProbabilityThrows) {
   StateVector sv(2);
-  sv.apply_1q(0, qcsim::Mat2{std::numeric_limits<double>::infinity(), 0.0, 0.0, 1.0});
+  // Finite, but its square overflows. An infinite entry would not do: complex
+  // multiplication gives inf + NaN*i, whose norm is inf or NaN by library.
+  sv.apply_1q(0, qcsim::Mat2{1e200, 0.0, 0.0, 1.0});
   ASSERT_TRUE(std::isinf(sv.probabilities()[0]));
   EXPECT_THROW(sv.sample(5, 1), std::runtime_error);
 }
