@@ -18,14 +18,23 @@ jobs:
 
       - name: Install dependencies (Ubuntu)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ninja-build
+        run: sudo apt-get update && sudo apt-get install -y ninja-build && pipx install uv
 
       - name: Install dependencies (macOS)
         if: runner.os == 'macOS'
-        run: brew install ninja libomp
+        run: brew install ninja libomp uv
 
       - name: Configure
         run: cmake --preset release
 
       - name: Build
         run: cmake --build --preset release
+
+      - name: C++ tests
+        run: ctest --preset release
+
+      - name: Python tests
+        working-directory: tests/py
+        env:
+          QCSIM_RUN: ${{ github.workspace }}/build/release/tools/qcsim_run
+        run: uv run --locked pytest -q
